@@ -1,13 +1,975 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>sms-project</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS  - Next-Gen School Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary: #6366f1;      /* Modern Indigo */
+            --primary-dark: #4f46e5; /* Deeper Indigo */
+            --accent: #0ea5e9;       /* Bright Sky Blue */
+            --secondary: #8b5cf6;    /* Violet accent */
+            --dark: #0f172a;         /* Deep Navy/Slate background */
+            --darker: #020617;       /* Almost black */
+            --light: #f8fafc;        /* Off-white */
+            --gray: #64748b;         /* Slate gray text */
+            --white: #ffffff;
+            --gradient-main: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            --gradient-text: linear-gradient(to right, var(--primary), var(--accent));
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --header-height: 80px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .logo, .btn {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        a { text-decoration: none; color: inherit; transition: all 0.3s ease; }
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+
+        /* --- Advanced Buttons --- */
+        .btn {
+            padding: 12px 32px; border-radius: 12px; font-weight: 600;
+            border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem; display: inline-flex; align-items: center; justify-content: center;
+            letter-spacing: 0.5px; position: relative; overflow: hidden; z-index: 1;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main); color: var(--white);
+            box-shadow: 0 4px 20px -5px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 0%; height: 100%;
+            background: var(--dark); z-index: -1; transition: width 0.3s ease;
+            opacity: 0.1;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.8); }
+        .btn-primary:hover::before { width: 100%; }
+
+        .btn-outline {
+            background: transparent; color: var(--primary);
+            box-shadow: inset 0 0 0 2px var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary); color: var(--white); transform: translateY(-3px);
+            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.4);
+        }
+
+        /* --- Glassmorphism Header --- */
+        header {
+            height: var(--header-height); position: fixed; width: 100%; top: 0; z-index: 999;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.3);
+            box-shadow: var(--shadow-sm); transition: all 0.3s ease;
+        }
+        header.scrolled { height: 70px; background: rgba(255, 255, 255, 0.95); box-shadow: var(--shadow-md); }
+        nav { display: flex; justify-content: space-between; align-items: center; height: 100%; }
+
+        .logo {
+            font-size: 1.8rem; font-weight: 800; color: var(--dark);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo i {
+            background: var(--gradient-main); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; font-size: 2rem;
+        }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-link {
+            font-weight: 500; color: var(--dark); position: relative; padding: 5px 0; font-size: 0.95rem;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+            background: var(--gradient-main); transition: width 0.3s ease;
+        }
+        .nav-link:hover { color: var(--primary); }
+        .nav-link:hover::after { width: 100%; }
+
+        /* --- Dynamic Hero Section --- */
+        .hero {
+            padding: 180px 0 120px; min-height: 100vh; display: flex; align-items: center;
+            position: relative; overflow: hidden;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.1) 0%, transparent 50%);
+        }
+        /* Floating background blobs */
+        .blob {
+            position: absolute; filter: blur(80px); opacity: 0.4; z-index: -1;
+            animation: float-blob 20s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: -10%; right: -5%; width: 500px; height: 500px; background: var(--primary); animation-delay: 0s; }
+        .blob-2 { bottom: -10%; left: -10%; width: 400px; height: 400px; background: var(--accent); animation-delay: -5s; }
+
+        @keyframes float-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        .hero-content { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center; }
+        .hero-text h1 {
+            font-size: 4.5rem; line-height: 1.1; margin-bottom: 1.5rem;
+            color: var(--dark); font-weight: 800; letter-spacing: -1px;
+        }
+        .text-gradient {
+            background: var(--gradient-text); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; display: inline-block;
+        }
+        .hero-text p { font-size: 1.25rem; color: var(--gray); margin-bottom: 3rem; max-width: 90%; }
+        .hero-btns { display: flex; gap: 1.5rem; }
+        .hero-image { position: relative; z-index: 1; }
+        .hero-image img {
+            width: 100%; border-radius: 24px;
+            box-shadow: var(--shadow-xl); transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+            transition: transform 0.5s ease;
+        }
+        .hero-image:hover img { transform: perspective(1000px) rotateY(0deg) rotateX(0deg); }
+
+        /* --- Modern Section Styling --- */
+        section { padding: 120px 0; position: relative; }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 80px; }
+        .section-tag {
+            display: inline-block; padding: 6px 16px; background: rgba(99, 102, 241, 0.1);
+            color: var(--primary); border-radius: 30px; font-weight: 600; font-size: 0.9rem;
+            margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .section-header h2 { font-size: 3.5rem; margin-bottom: 1.5rem; font-weight: 700; line-height: 1.2; }
+        .section-header p { font-size: 1.2rem; color: var(--gray); }
+
+        /* --- Neo-Cards (Features) --- */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; }
+        .feature-card {
+            padding: 3rem 2.5rem; background: var(--white); border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid rgba(0,0,0,0.05);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+            z-index: -1; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-xl); border-color: transparent; }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-icon {
+            width: 70px; height: 70px; background: var(--gradient-main); color: var(--white);
+            display: flex; align-items: center; justify-content: center; border-radius: 20px;
+            font-size: 1.8rem; margin-bottom: 2rem; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.5);
+            transform: rotate(-5deg); transition: transform 0.3s ease;
+        }
+        .feature-card:hover .feature-icon { transform: rotate(0deg) scale(1.1); }
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .feature-card p { color: var(--gray); }
+
+        /* --- About (Split) --- */
+        .about-section { background: var(--dark); color: var(--white); overflow: hidden; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+        .about-text h2 { font-size: 3.5rem; margin-bottom: 2rem; }
+        .about-text p { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; }
+        .check-list li {
+            display: flex; align-items: center; margin-bottom: 1.2rem;
+            font-size: 1.1rem; font-weight: 500;
+        }
+        .check-list i {
+            color: var(--accent); margin-right: 15px; background: rgba(14, 165, 233, 0.1);
+            padding: 8px; border-radius: 50%;
+        }
+        .about-image img { border-radius: 30px; box-shadow: var(--shadow-xl); }
+
+        /* --- Pricing (Modern Glass) --- */
+        .pricing-section { background: var(--light); }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2rem; align-items: center; }
+        .pricing-card {
+            background: var(--white); padding: 4rem 2.5rem; border-radius: 30px;
+            text-align: center; border: 1px solid rgba(0,0,0,0.08); transition: all 0.3s ease;
+        }
+        .pricing-card.popular {
+            background: var(--dark); color: var(--white);
+            transform: scale(1.08); box-shadow: var(--shadow-2xl);
+            border: 1px solid rgba(255,255,255,0.1); position: relative;
+        }
+        .popular-badge {
+            position: absolute; top: 20px; right: 20px; background: var(--gradient-main);
+            padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px; color: var(--white);
+        }
+        .pricing-card h3 { font-size: 2rem; margin-bottom: 1rem; }
+        .price {
+            font-size: 4rem; font-weight: 800; color: var(--dark);
+            margin: 2rem 0; line-height: 1;
+        }
+        .popular .price { color: var(--white); }
+        .price span { font-size: 1.1rem; color: var(--gray); font-weight: 500; }
+        .popular .price span { color: #94a3b8; }
+        .pricing-features { text-align: left; margin: 2.5rem 0; list-style: none; }
+        .pricing-features li { margin-bottom: 1rem; display: flex; align-items: center; color: var(--gray); }
+        .popular .pricing-features li { color: #cbd5e1; }
+        .pricing-features i { color: var(--primary); margin-right: 12px; font-size: 1.1rem; }
+        .popular .pricing-features i { color: var(--accent); }
+        .pricing-card .btn { width: 100%; padding: 18px; font-size: 1.1rem; }
+
+        /* --- Team (Avatars) --- */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 3rem 2rem; }
+        .team-member {
+            text-align: center; padding: 2rem; background: var(--white); border-radius: 24px;
+            box-shadow: var(--shadow-sm); transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.05);
+        }
+        .team-member:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+        .member-img-wrapper {
+            width: 140px; height: 140px; margin: 0 auto 1.5rem; padding: 5px;
+            background: var(--gradient-main); border-radius: 50%;
+        }
+        .team-member img {
+            width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+            border: 4px solid var(--white);
+        }
+        .team-member h4 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--dark); }
+        .team-member p {
+            color: var(--primary); font-weight: 600; font-size: 0.95rem;
+            background: rgba(99, 102, 241, 0.1); display: inline-block;
+            padding: 4px 12px; border-radius: 12px;
+        }
+
+        /* --- CTA & Footer --- */
+        .cta-section {
+            background: var(--gradient-main); text-align: center; color: var(--white);
+            padding: 100px 0; position: relative; overflow: hidden;
+        }
+        /* Abstract shapes for CTA background */
+        .cta-section::before, .cta-section::after {
+            content: ''; position: absolute; border-radius: 50%; opacity: 0.1; background: var(--white);
+        }
+        .cta-section::before { width: 300px; height: 300px; top: -100px; left: -100px; }
+        .cta-section::after { width: 500px; height: 500px; bottom: -200px; right: -100px; }
+
+        .cta-content { position: relative; z-index: 2; max-width: 800px; margin: 0 auto; }
+        .cta-content h2 { font-size: 3.5rem; margin-bottom: 1.5rem; color: var(--white); }
+        .cta-content p { color: rgba(255,255,255,0.9); font-size: 1.3rem; margin-bottom: 2.5rem; }
+        .cta-section .btn { background: var(--white); color: var(--primary); }
+        .cta-section .btn:hover { background: var(--dark); color: var(--white); }
+
+        footer { background: var(--darker); padding: 80px 0 30px; color: #94a3b8; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; padding-bottom: 60px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .footer-col h4 { color: var(--white); margin-bottom: 1.5rem; font-size: 1.2rem; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 1rem; }
+        .footer-col a:hover { color: var(--primary); padding-left: 5px; }
+        .footer-bottom { text-align: center; padding-top: 30px; font-size: 0.9rem; }
+
+        /* --- Mobile Responsiveness --- */
+        .mobile-toggle { display: none; font-size: 1.8rem; cursor: pointer; color: var(--dark); }
+        @media (max-width: 1024px) {
+            .hero-text h1 { font-size: 3.5rem; }
+            .hero-content { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+            .hero-btns { justify-content: center; }
+            .about-grid { grid-template-columns: 1fr; }
+            .pricing-card.popular { transform: scale(1); }
+        }
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+            .nav-links {
+                position: fixed; top: var(--header-height); right: -100%; width: 80%; height: 100vh;
+                background: var(--white); flex-direction: column; padding: 4rem 2rem;
+                transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); align-items: flex-start; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            }
+            .nav-links.active { right: 0; }
+            .nav-link { font-size: 1.2rem; width: 100%; padding: 1rem 0; border-bottom: 1px solid var(--light); }
+            .hero { padding-top: 140px; }
+            .hero-text h1 { font-size: 2.8rem; }
+            .section-header h2 { font-size: 2.5rem; }
+            .footer-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .hero-btns { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <header id="header">
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">
+                    <i class="fas fa-cube"></i>
+                    CMS
+                </a>
+                <div class="mobile-toggle" id="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <div class="nav-links" id="nav-links">
+                    <a href="#features" class="nav-link">Features</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#pricing" class="nav-link">Pricing</a>
+                    <a href="#team" class="nav-link">Team</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                    <div style="flex-grow: 1; display: none; @media (max-width: 768px) { display: block; }"></div>
+                    <button class="btn btn-outline" style="margin-right: 10px;">Login</button>
+                    <button class="btn btn-primary">Get Demo</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text" data-aos="fade-right" data-aos-duration="1000">
+                    <h1>Unlock Your School's <span class="text-gradient">Full Potential</span></h1>
+                    <p>Experience the future of education management. Revolutionize administration, enrich learning, and foster seamless connection with our next-gen CMS platform.</p>
+                    <div class="hero-btns">
+                        <button class="btn btn-primary"><i class="fas fa-rocket" style="margin-right: 8px;"></i> Request Free Demo</button>
+                        <a href="#features" class="btn btn-outline">Explore Platform</a>
+                    </div>
+                </div>
+                <div class="hero-image" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+                    <img src="https://placehold.co/800x600/6366f1/ffffff?text=Next-Gen+Dashboard+UI" alt="Dashboard Preview">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-tag">Powerful Features</span>
+                <h2>Everything You Need to Run a Modern Institution</h2>
+                <p>From admissions to alumni, CMS  provides a unified, intelligent platform to manage every aspect of your campus seamlessly.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
+                    <h3>Student 360°</h3>
+                    <p>Complete lifecycle management from enrollment to graduation with detailed academic and behavioral profiles.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon"><i class="fas fa-wallet"></i></div>
+                    <h3>Smart Finance</h3>
+                    <p>Automated billing, online fee collection, and real-time financial reporting dashboards.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                    <h3>AI Scheduling</h3>
+                    <p>Intelligent conflict-free timetabling and biometric real-time attendance tracking.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+                    <h3>Analytics Engine</h3>
+                    <p>Deep insights into student performance trends, teacher effectiveness, and institutional growth.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-icon"><i class="fas fa-building"></i></div>
+                    <h3>Campus Ops</h3>
+                    <p>Manage library resources, transport fleets, hostel inventory, and facility bookings efficiently.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-icon"><i class="fas fa-comments"></i></div>
+                    <h3>Connect Portal</h3>
+                    <p>Bridge the gap with dedicated mobile-friendly portals for parents, teachers, and students.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-image" data-aos="zoom-in" data-aos-duration="800">
+                    <img src="https://placehold.co/600x700/0f172a/6366f1?text=Innovation+Hub" alt="About CMS " style="width: 100%; height: auto;">
+                </div>
+                <div class="about-text" data-aos="fade-left" data-aos-duration="800">
+                    <span class="section-tag" style="background: rgba(255,255,255,0.1); color: var(--accent);">Our Mission</span>
+                    <h2>Driving Educational Excellence Through Technology</h2>
+                    <p>At CMS , we don't just build software; we craft ecosystems that empower educators. We believe administrative burdens shouldn't stand in the way of inspiring the next generation.</p>
+                    <ul class="check-list" style="list-style: none;">
+                        <li><i class="fas fa-check"></i> Bank-grade security & data privacy compliance</li>
+                        <li><i class="fas fa-check"></i> 99.9% Uptime cloud infrastructure</li>
+                        <li><i class="fas fa-check"></i> Dedicated 24/7 Customer Success Managers</li>
+                    </ul>
+                    <button class="btn btn-primary" style="margin-top: 2rem;">Discover Our Story</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+    /* --- Specific Styles for this Ultra-Modern Pricing Section --- */
+    .pricing-section-modern {
+        background: linear-gradient(to bottom, #f8fafc 0%, #eef2ff 100%);
+        padding: 120px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Decorative background blur elements */
+    .pricing-section-modern::before,
+    .pricing-section-modern::after {
+        content: '';
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.1;
+        z-index: 0;
+    }
+    .pricing-section-modern::before { background: var(--primary); top: -20%; right: -10%; }
+    .pricing-section-modern::after { background: var(--accent); bottom: -20%; left: -10%; }
+
+    .pricing-grid-modern {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2.5rem;
+        align-items: center; /* Vertically center so the popular one can be taller */
+        position: relative;
+        z-index: 1;
+    }
+
+    .pricing-card-modern {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 30px;
+        padding: 4rem 2.5rem;
+        text-align: left; /* Modern pricing often aligns left */
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    }
+
+    .pricing-card-modern:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.25);
+    }
+
+    .pricing-card-modern h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* The Price Tag */
+    .pricing-card-modern .price-box {
+        margin: 2.5rem 0;
+    }
+    .pricing-card-modern .price {
+        font-size: 4.5rem;
+        font-weight: 800;
+        color: var(--dark);
+        line-height: 1;
+        letter-spacing: -2px;
+    }
+    .pricing-card-modern .currency {
+        font-size: 2rem;
+        vertical-align: super;
+        opacity: 0.7;
+        margin-right: 5px;
+    }
+    .pricing-card-modern .duration {
+        font-size: 1.1rem;
+        color: var(--gray);
+        font-weight: 500;
+        opacity: 0.8;
+    }
+
+    /* Features List */
+    .pricing-features-modern {
+        list-style: none;
+        margin: 0 0 3rem 0;
+        padding: 0;
+    }
+    .pricing-features-modern li {
+        padding: 12px 0;
+        font-size: 1.05rem;
+        color: var(--gray);
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .pricing-features-modern li:last-child { border-bottom: none; }
+    .pricing-features-modern li i {
+        margin-right: 15px;
+        font-size: 1.2rem;
+    }
+    .pricing-features-modern li i.fa-check-circle { color: #10b981; /* Success Green */ }
+    .pricing-features-modern li i.fa-times-circle { color: #cbd5e1; /* Muted Gray */ }
+
+    /* --- THE POPULAR CARD (Standout Design) --- */
+    .pricing-card-modern.popular {
+        background: linear-gradient(145deg, var(--primary-dark), var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.5);
+        transform: scale(1.08); /* Naturally bigger */
+        border: none;
+        position: relative;
+    }
+    /* Hover specifically for popular card to maintain its scale advantage */
+    .pricing-card-modern.popular:hover {
+        transform: scale(1.1) translateY(-10px);
+    }
+
+    .pricing-card-modern.popular h3,
+    .pricing-card-modern.popular .price,
+    .pricing-card-modern.popular .duration,
+    .pricing-card-modern.popular .pricing-features-modern li {
+        color: white;
+    }
+    .pricing-card-modern.popular .pricing-features-modern li {
+        border-color: rgba(255,255,255,0.1);
+        opacity: 0.9;
+    }
+    /* Make checkmarks on the dark card pop with a bright accent color */
+    .pricing-card-modern.popular .pricing-features-modern li i.fa-check-circle {
+        color: #34d399; /* Brighter green/teal for contrast on dark bg */
+        filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.5)); /* Glow effect */
+    }
+
+    /* Popular Badge */
+    .popular-badge-modern {
+        position: absolute;
+        top: -15px;
+        right: 30px;
+        background: #fbbf24; /* Vibrant Amber/Gold */
+        color: var(--darker);
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 10px 15px -3px rgba(251, 191, 36, 0.5);
+        z-index: 2;
+    }
+
+    /* Buttons tailored for cards */
+    .pricing-card-modern .btn {
+        width: 100%;
+        padding: 18px;
+        font-size: 1.1rem;
+        border-radius: 15px;
+    }
+    /* The button on the dark card needs to be light */
+    .pricing-card-modern.popular .btn-popular {
+        background: white;
+        color: var(--primary);
+        font-weight: 800;
+        box-shadow: 0 10px 20px -10px rgba(255, 255, 255, 0.5);
+    }
+    .pricing-card-modern.popular .btn-popular:hover {
+        background: #f8fafc;
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -10px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+         .pricing-card-modern.popular { transform: scale(1.02); }
+         .pricing-card-modern.popular:hover { transform: scale(1.05) translateY(-10px); }
+    }
+    @media (max-width: 768px) {
+        .pricing-grid-modern { max-width: 500px; margin: 0 auto; }
+        .pricing-card-modern.popular { transform: scale(1); }
+        .pricing-card-modern.popular:hover { transform: translateY(-10px); }
+    }
+</style>
+
+<section id="pricing" class="pricing-section-modern">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="section-tag">Transparent Pricing</span>
+            <h2>Plans that Scale with You</h2>
+            <p>Simple, predictable pricing. No hidden fees. Upgrade anytime as your institution grows.</p>
+        </div>
+
+        <div class="pricing-grid-modern">
+            <div class="pricing-card-modern" data-aos="fade-right" data-aos-delay="100">
+                <h3><i class="fas fa-seedling" style="color: var(--accent); opacity: 0.7;"></i> Starter</h3>
+                <div class="price-box">
+                    <span class="currency">Rs</span><span class="price">1500</span><span class="duration">/mo</span>
+                </div>
+                <ul class="pricing-features-modern">
+                    <li><i class="fas fa-check-circle"></i> Up to 200 Students</li>
+                    <li><i class="fas fa-check-circle"></i> Core Academic Modules</li>
+                    <li><i class="fas fa-check-circle"></i> Basic Reports</li>
+                    <li style="opacity: 0.5; text-decoration: line-through;"><i class="fas fa-times-circle"></i> Mobile App</li>
+                </ul>
+                <button class="btn btn-outline">Get Started</button>
+            </div>
+
+            <div class="pricing-card-modern popular" data-aos="zoom-in" data-aos-delay="200">
+                <div class="popular-badge-modern"><i class="fas fa-fire"></i> Most Popular</div>
+                <h3><i class="fas fa-rocket" style="color: #fbbf24;"></i> Professional</h3>
+                <div class="price-box">
+                    <span class="currency">Rs</span><span class="price">2000</span><span class="duration">/mo</span>
+                </div>
+                <ul class="pricing-features-modern">
+                    <li><i class="fas fa-check-circle"></i> <strong>Up to 1000 Students</strong></li>
+                    <li><i class="fas fa-check-circle"></i> All Core Features + Finance</li>
+                    <li><i class="fas fa-check-circle"></i> Parent/Student Mobile App</li>
+                    <li><i class="fas fa-check-circle"></i> Priority Email Support</li>
+                </ul>
+                <button class="btn btn-popular">Choose Professional</button>
+            </div>
+
+            <div class="pricing-card-modern" data-aos="fade-left" data-aos-delay="300">
+                <h3><i class="fas fa-building" style="color: var(--primary); opacity: 0.7;"></i> Enterprise</h3>
+                <div class="price-box">
+                   <span class="price" style="font-size: 3.5rem">Custom</span>
+                </div>
+                <ul class="pricing-features-modern">
+                    <li><i class="fas fa-check-circle"></i> Unlimited Students</li>
+                    <li><i class="fas fa-check-circle"></i> Full API Access & Integrations</li>
+                    <li><i class="fas fa-check-circle"></i> Dedicated Account Manager</li>
+                    <li><i class="fas fa-check-circle"></i> On-Premise Option Available</li>
+                </ul>
+                <button class="btn btn-outline">Contact Sales</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <style>
+    /* --- ULTRA MODERN TEAM SECTION STYLES --- */
+    .team-section-ultra {
+        background: linear-gradient(to bottom, #f8fafc, #eef2ff); /* Subtle light gradient base */
+        padding: 120px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Decorative background elements */
+    .team-section-ultra::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+        background: linear-gradient(to right, transparent, var(--primary), transparent);
+        opacity: 0.3;
+    }
+
+    .team-grid-ultra {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 3rem 2rem;
+        margin-top: 4rem;
+    }
+
+    .team-card-ultra {
+        position: relative;
+        background: var(--white);
+        border-radius: 24px;
+        padding: 3rem 2rem 2rem; /* Extra top padding for overlapping image */
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy transition */
+        box-shadow: 0 10px 30px -15px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255,255,255,0.5);
+        overflow: visible; /* Important for the overlapping image */
+        margin-top: 30px; /* To account for the image popping out the top */
+    }
+
+    /* The Hover Effect */
+    .team-card-ultra:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.25); /* Deep colored shadow */
+        border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    /* Image Container with animated ring */
+    .member-img-box {
+        width: 120px;
+        height: 120px;
+        margin: -90px auto 1.5rem; /* Negative margin to pull it out of the card */
+        position: relative;
+        z-index: 2;
+    }
+
+    .member-img-box::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent 0%, var(--primary) 50%, transparent 100%);
+        animation: spin-slow 6s linear infinite;
+        opacity: 0; /* Hidden by default, visible on hover */
+        transition: opacity 0.4s ease;
+    }
+
+    .team-card-ultra:hover .member-img-box::before {
+        opacity: 1;
+    }
+
+    .member-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid var(--white);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        position: relative;
+        z-index: 3;
+        transition: transform 0.4s ease;
+    }
+    .team-card-ultra:hover .member-img-box img {
+        transform: scale(1.05);
+    }
+
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Typography & Details */
+    .team-card-ultra h4 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+        background: linear-gradient(to right, var(--dark), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-size: 200% auto;
+        transition: background-position 0.4s ease;
+    }
+    .team-card-ultra:hover h4 {
+        background-position: right center; /* Shimmer text effect on hover */
+    }
+
+    .role-tag {
+        display: inline-block;
+        padding: 6px 16px;
+        background: rgba(99, 102, 241, 0.08);
+        color: var(--primary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .team-card-ultra:hover .role-tag {
+        background: var(--primary);
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    /* Social Links reveal on hover */
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.4s ease;
+    }
+    .team-card-ultra:hover .social-links {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .social-icon {
+        width: 36px; height: 36px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+        background: var(--bg-light);
+        color: var(--gray);
+        transition: all 0.2s ease;
+    }
+    .social-icon:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+</style>
+
+<section id="team" class="team-section-ultra">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="section-tag">Visionaries</span>
+            <h2>Meet The Minds Behind CMS</h2>
+            <p>A passionate collective of innovators, engineers, and educators committed to redefining the EdTech landscape.</p>
+        </div>
+
+        <div class="team-grid-ultra">
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="100">
+                <div class="member-img-box">
+                    <img src="/images/manish.png" alt="Manish Timalsina">
+                </div>
+                <h4>Manish Timalsina</h4>
+                <span class="role-tag">Project Manager</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="200">
+                <div class="member-img-box">
+                    <img src="/images/rabin.png" alt="Rabin Thapa">
+                </div>
+                <h4>Rabin Thapa</h4>
+                <span class="role-tag">Frontend Developer</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-icon"><i class="fas fa-code"></i></a>
+                </div>
+            </div>
+
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="300">
+                <div class="member-img-box">
+                    <img src="/images/abhishek.png" alt="Abhishek Ghimire">
+                </div>
+                <h4>Abhishek Ghimire</h4>
+                <span class="role-tag">Business Development</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="400">
+                <div class="member-img-box">
+                    <img src="/images/nirakar.png" alt="Nirakar Pokharel">
+                </div>
+                <h4>Nirakar Pokharel</h4>
+                <span class="role-tag">Backend Developer</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-icon"><i class="fas fa-database"></i></a>
+                </div>
+            </div>
+
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="500">
+                <div class="member-img-box">
+                    <img src="/images/ram.png" alt="Ram Kumar Tamang">
+                </div>
+                <h4>Ram Kumar Tamang</h4>
+                <span class="role-tag">Backend Developer</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-icon"><i class="fas fa-server"></i></a>
+                </div>
+            </div>
+
+            <div class="team-card-ultra" data-aos="fade-up" data-aos-delay="600">
+                <div class="member-img-box">
+                    <img src="/images/samri.png" alt="Samriddha Dhital">
+                </div>
+                <h4>Samriddha Dhital</h4>
+                <span class="role-tag">Security Analyst</span>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-icon"><i class="fas fa-shield-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <section class="cta-section" data-aos="zoom-in-up">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to Transform Your Institution?</h2>
+                <p>Join hundreds of forward-thinking schools that have switched to CMS. Start your 14-day free trial today.</p>
+                <button class="btn btn-primary" style="background: white; color: var(--primary); padding: 15px 40px; font-size: 1.2rem;">Start Free Trial Now</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="#" class="logo" style="color: white; margin-bottom: 20px; display: inline-block;">
+                        <i class="fas fa-cube"></i> CMS 
+                    </a>
+                    <p>Making educational administration simpler, faster, and smarter for everyone involved.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#">Case Studies</a></li>
+                        <li><a href="#">API Docs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#team">Our Team</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 15px; font-size: 1.5rem; margin-top: 1rem;">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Vayusoft Technologies. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize Animations
+        AOS.init({
+            duration: 800,
+            once: true,
+            easing: 'ease-out-cubic'
+        });
+
+        // Sticky Header Effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        mobileBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = mobileBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+    </script>
+</body>
 </html>
